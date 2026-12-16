@@ -460,7 +460,6 @@
       background: #bb2d3b;
     }
 
-    /* Dimmed state when Machine is OFF */
     .telemetry-wrapper {
       transition: opacity 0.25s ease, filter 0.25s ease;
     }
@@ -546,7 +545,6 @@
       text-overflow: ellipsis;
     }
 
-    /* Completed Stage */
     .stage-pill.completed {
       background: var(--green-100);
       border-color: var(--green-border);
@@ -558,7 +556,6 @@
       color: #ffffff;
     }
 
-    /* Active Stage */
     .stage-pill.active {
       background: var(--navy-900);
       border-color: var(--navy-950);
@@ -667,7 +664,6 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Progress Bars */
     .progress-wrap {
       margin: 10px 0;
     }
@@ -1147,7 +1143,7 @@
         </div>
         <div class="clock-box">
           <div id="clockDate" class="clock-date">Dec 16, 2026</div>
-          <div id="clockTime" class="clock-time">10:51:00 AM</div>
+          <div id="clockTime" class="clock-time">11:09:00 AM</div>
         </div>
       </div>
     </div>
@@ -1214,7 +1210,7 @@
         </div>
       </section>
 
-      <!-- MACHINE POWERED OFF BANNER (Figure 3.12.3) -->
+      <!-- MACHINE POWERED OFF BANNER -->
       <div id="machineOffBanner" class="off-banner" role="alert">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
           <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
@@ -1237,10 +1233,10 @@
         <button class="interlock-action-btn" onclick="simulateChamberCleanRefit()">Simulate Chamber Remove &amp; Refit</button>
       </div>
 
-      <!-- TELEMETRY WRAPPER (Dimmed when power is OFF) -->
+      <!-- TELEMETRY WRAPPER -->
       <div id="telemetryWrapper" class="telemetry-wrapper">
 
-        <!-- 6-STAGE HORIZONTAL TRACKER (Figure 3.9.1) -->
+        <!-- 6-STAGE HORIZONTAL TRACKER -->
         <section class="card stages-card" aria-label="6-Stage Process Tracker">
           <div class="stages-grid" id="stagesGrid">
             <div class="stage-pill" data-stage="1" onclick="jumpToStage(1)">
@@ -1290,7 +1286,6 @@
 
         <!-- 3-COLUMN TOP TELEMETRY ROW -->
         <section class="grid-3">
-          <!-- Card 1: Herb Identification -->
           <div class="card">
             <div class="card-header">
               <div class="card-title">
@@ -1322,7 +1317,6 @@
             </div>
           </div>
 
-          <!-- Card 2: UV-C Sanitation -->
           <div class="card">
             <div class="card-header">
               <div class="card-title">
@@ -1355,7 +1349,6 @@
             </div>
           </div>
 
-          <!-- Card 3: Process Progress -->
           <div class="card">
             <div class="card-header">
               <div class="card-title">
@@ -1390,7 +1383,6 @@
 
         <!-- 2-COLUMN MIDDLE TELEMETRY ROW -->
         <section class="grid-2">
-          <!-- Left Card: Dehydration -->
           <div class="card">
             <div class="card-header">
               <div class="card-title">
@@ -1399,9 +1391,7 @@
               <span id="dehyModeBadge" class="badge badge-green">Closed-Loop Active</span>
             </div>
 
-            <!-- Two Semicircular SVG Gauges -->
             <div class="gauges-row">
-              <!-- Temperature Gauge -->
               <div class="gauge-box">
                 <div class="gauge-title">Chamber Temperature</div>
                 <svg class="gauge-svg" viewBox="0 0 180 105">
@@ -1413,7 +1403,6 @@
                 <div id="tempGaugeSub" class="gauge-sub">Setpoint: 50.0°C</div>
               </div>
 
-              <!-- Exhaust Humidity Gauge -->
               <div class="gauge-box">
                 <div class="gauge-title">Exhaust Humidity</div>
                 <svg class="gauge-svg" viewBox="0 0 180 105">
@@ -1451,7 +1440,6 @@
               </div>
             </div>
 
-            <!-- Actuator Status Pills -->
             <div class="pills-row">
               <span id="pillHeater" class="actuator-pill on-green"><span class="dot-ind"></span> Heater ON</span>
               <span id="pillFan" class="actuator-pill on-blue"><span class="dot-ind"></span> Fan ON</span>
@@ -1459,7 +1447,6 @@
             </div>
           </div>
 
-          <!-- Right Card: Grinding and Output -->
           <div class="card">
             <div class="card-header">
               <div class="card-title">
@@ -1544,7 +1531,6 @@
     <!-- =============================================================== -->
     <div id="viewSpecs" class="hidden-view">
 
-      <!-- Project Overview Banner -->
       <section class="card" style="margin-bottom:20px;">
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:16px;">
           <div style="max-width:760px;">
@@ -1568,7 +1554,6 @@
         </div>
       </section>
 
-      <!-- 3-BOARD EMBEDDED ARCHITECTURE -->
       <h3 style="font-size:1.05rem;font-weight:800;color:var(--navy-900);margin-bottom:12px;">Three-Board Distributed Embedded Architecture</h3>
       <section class="arch-grid">
         <div class="board-card cam">
@@ -1605,10 +1590,8 @@
         </div>
       </section>
 
-      <!-- INTERACTIVE ENGINEERING CALCULATORS (PSYCHROMETRIC Δw & UV-C DOSE) -->
       <h3 style="font-size:1.05rem;font-weight:800;color:var(--navy-900);margin-bottom:12px;">Interactive Engineering Calculators (Equations 3.1 – 3.5)</h3>
       <section class="calc-grid">
-        <!-- Psychrometric Humidity Ratio Calculator -->
         <div class="card">
           <div class="card-header">
             <div class="card-title">💧 Psychrometric Drying Endpoint Calculator (Δw)</div>
@@ -1641,7 +1624,6 @@
           </div>
         </div>
 
-        <!-- UV-C Germicidal Dose Calculator -->
         <div class="card">
           <div class="card-header">
             <div class="card-title">☀️ UV-C Germicidal Exposure Calculator (D = I × t)</div>
@@ -1667,7 +1649,6 @@
         </div>
       </section>
 
-      <!-- BILL OF MATERIALS (TABLES 3.1.1 - 3.1.8) -->
       <section class="card">
         <div class="card-header">
           <div class="card-title">📋 Prototype Bill of Materials (Tables 3.1.1 – 3.1.8)</div>
@@ -1735,7 +1716,7 @@
     Emergency stop and reset remain on the machine. This page mirrors the touch screen.
   </footer>
 
-  <!-- ================= POWER OFF CONFIRMATION MODAL (Figure 3.12.2) ================= -->
+  <!-- ================= POWER OFF CONFIRMATION MODAL ================= -->
   <div id="powerConfirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-box">
       <div class="modal-icon" aria-hidden="true">
@@ -1759,18 +1740,16 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
     import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
 
-    // Firebase Web App Config for Su'Pretty Aesthetic Clinic
     const FIREBASE_CONFIG = {
-      apiKey: "AIzaSyAiF2NzeyohtTNYXDkZ0Jxry4oEaE2oAPI",
+      apiKey: "AIzaSyAiF2NzeyohtTNYXDkZOJxrY4oEaE2oAPI",
       authDomain: "su-pretty-aesthetic-clinic.firebaseapp.com",
       databaseURL: "https://su-pretty-aesthetic-clinic-default-rtdb.firebaseio.com",
       projectId: "su-pretty-aesthetic-clinic",
       storageBucket: "su-pretty-aesthetic-clinic.firebasestorage.app",
       messagingSenderId: "487382781973",
-      appId: "1:487382781973:web:e9718fe7e7a1352bbe1c"
+      appId: "1:487382781973:web:e9718fe7e7a7b1352bbe1c"
     };
 
-    // Herb Presets matching Chapter 3 specifications
     const HERB_PRESETS = {
       lavender_fresh: {
         name: "Lavender",
@@ -1831,7 +1810,6 @@
       6: "Complete (Summary)"
     };
 
-    // Global Simulation & Telemetry State
     const state = {
       powerOn: true,
       simRunning: true,
@@ -2563,7 +2541,6 @@
       }
     }
 
-    // Expose handlers for inline HTML event attributes
     window.switchView = switchView;
     window.handlePowerToggleRequest = handlePowerToggleRequest;
     window.cancelPowerOff = cancelPowerOff;
