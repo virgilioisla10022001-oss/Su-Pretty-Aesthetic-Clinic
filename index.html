@@ -1147,7 +1147,7 @@
         </div>
         <div class="clock-box">
           <div id="clockDate" class="clock-date">Dec 16, 2026</div>
-          <div id="clockTime" class="clock-time">08:43:00 AM</div>
+          <div id="clockTime" class="clock-time">10:51:00 AM</div>
         </div>
       </div>
     </div>
@@ -1755,16 +1755,19 @@
   </div>
 
   <!-- ================= JAVASCRIPT TELEMETRY & SIMULATION ENGINE ================= -->
-  <script>
-    // Optional Firebase Realtime Database Web SDK Config (leave apiKey empty to stay in Demo Mode)
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js";
+
+    // Firebase Web App Config for Su'Pretty Aesthetic Clinic
     const FIREBASE_CONFIG = {
-      apiKey: "",
-      authDomain: "",
-      databaseURL: "",
-      projectId: "",
-      storageBucket: "",
-      messagingSenderId: "",
-      appId: ""
+      apiKey: "AIzaSyAiF2NzeyohtTNYXDkZ0Jxry4oEaE2oAPI",
+      authDomain: "su-pretty-aesthetic-clinic.firebaseapp.com",
+      databaseURL: "https://su-pretty-aesthetic-clinic-default-rtdb.firebaseio.com",
+      projectId: "su-pretty-aesthetic-clinic",
+      storageBucket: "su-pretty-aesthetic-clinic.firebasestorage.app",
+      messagingSenderId: "487382781973",
+      appId: "1:487382781973:web:e9718fe7e7a1352bbe1c"
     };
 
     // Herb Presets matching Chapter 3 specifications
@@ -1828,7 +1831,7 @@
       6: "Complete (Summary)"
     };
 
-    // Global Simulation State
+    // Global Simulation & Telemetry State
     const state = {
       powerOn: true,
       simRunning: true,
@@ -1858,10 +1861,12 @@
       powderCollected: 0.0,
       residualMass: 0.0,
       chamberFitted: true,
+      liveFirebaseActive: false,
       history: []
     };
 
-    // Seed initial realistic dehydration curve up to 22.5 min
+    let rtdb = null;
+
     function seedInitialHistory() {
       state.history = [];
       const steps = 23;
@@ -1877,7 +1882,6 @@
       }
     }
 
-    // Psychrometric calculation (Tetens equation for saturation vapor pressure)
     function calcHumidityRatio(tempC, rhPct) {
       const es = 0.61078 * Math.exp((17.27 * tempC) / (tempC + 237.3));
       const ea = (rhPct / 100.0) * es;
@@ -1885,7 +1889,6 @@
       return 621.98 * (ea / (P - ea));
     }
 
-    // View Switcher
     function switchView(viewName) {
       const dash = document.getElementById("viewDashboard");
       const specs = document.getElementById("viewSpecs");
@@ -1907,7 +1910,6 @@
       }
     }
 
-    // Power Toggle & Confirmation Modal (Figures 3.12.2 & 3.12.3)
     function handlePowerToggleRequest(checkbox) {
       if (!checkbox.checked) {
         const isProcessRunning = state.stage >= 1 && state.stage <= 5;
@@ -1947,7 +1949,7 @@
         powerText.textContent = "ON";
         powerText.classList.remove("off");
         headerPill.classList.remove("off");
-        headerText.textContent = "Demo Mode • Live";
+        headerText.textContent = state.liveFirebaseActive ? "Firebase RTDB • Live" : "Demo Mode • Live";
       } else {
         wrapper.classList.add("machine-off");
         offBanner.classList.add("visible");
@@ -1960,10 +1962,13 @@
         state.motorStatus = "Off";
         state.motorCurrent = 0.0;
       }
+
+      if (rtdb) {
+        set(ref(rtdb, "machine/commands/powerOn"), isOn).catch(() => {});
+      }
       renderDashboard();
     }
 
-    // Herb Preset Switcher
     function selectHerbPreset(key) {
       const prevHerb = HERB_PRESETS[state.presetKey].name;
       state.presetKey = key;
@@ -1974,10 +1979,12 @@
         state.chamberFitted = false;
         state.cleaningReason = `Herb changed from ${prevHerb} to ${newHerb}. Remove, clean, and refit the grinding chamber to prevent cross-contamination.`;
       }
+      if (rtdb) {
+        set(ref(rtdb, "machine/commands/presetKey"), key).catch(() => {});
+      }
       resetBatchSimulation(true);
     }
 
-    // Jump directly to any of the 6 stages
     function jumpToStage(targetStage) {
       if (!state.powerOn) return;
       const p = HERB_PRESETS[state.presetKey];
@@ -2143,10 +2150,9 @@
       }
     }
 
-    // Simulation Tick (runs every 500ms)
     function simulationTick() {
       updateClock();
-      if (!state.powerOn || !state.simRunning) return;
+      if (!state.powerOn || !state.simRunning || state.liveFirebaseActive) return;
       if (state.doorOpen) {
         state.heaterOn = false;
         state.motorStatus = "Paused (Door Open)";
@@ -2259,7 +2265,6 @@
       renderDashboard();
     }
 
-    // Update UI Elements from State
     function renderDashboard() {
       const p = HERB_PRESETS[state.presetKey];
       const off = !state.powerOn;
@@ -2409,7 +2414,6 @@
       drawChart();
     }
 
-    // Dual-Line Chart Renderer (HTML5 Canvas)
     function drawChart() {
       const canvas = document.getElementById("telemetryChart");
       if (!canvas) return;
@@ -2487,7 +2491,6 @@
       ctx.stroke();
     }
 
-    // Engineering Calculators (View 2)
     function runEngineeringCalcs() {
       const tIn = parseFloat(document.getElementById("calcTin").value) || 28;
       const rhIn = parseFloat(document.getElementById("calcRHin").value) || 55;
@@ -2515,7 +2518,6 @@
       document.getElementById("calcUvTimeOut").textContent = `${sec.toFixed(1)} sec (${min.toFixed(2)} min)`;
     }
 
-    // Live Clock
     function updateClock() {
       const now = new Date();
       document.getElementById("clockDate").textContent = now.toLocaleDateString("en-US", {
@@ -2530,13 +2532,51 @@
       });
     }
 
-    // Optional Firebase Realtime Database listener hook
     function initFirebaseRealtimeSync() {
       if (!FIREBASE_CONFIG.apiKey || !FIREBASE_CONFIG.databaseURL) return;
-      // Load Firebase Web SDK modules and listen to /machine/telemetry when ready
+      try {
+        const app = initializeApp(FIREBASE_CONFIG);
+        rtdb = getDatabase(app);
+        const telemetryRef = ref(rtdb, "machine/telemetry");
+        onValue(telemetryRef, (snapshot) => {
+          const data = snapshot.val();
+          if (!data) return;
+          state.liveFirebaseActive = true;
+          Object.assign(state, data);
+          if (typeof data.chamberTemp === "number" && typeof data.exhaustRH === "number") {
+            state.history.push({
+              t: Number(state.elapsedDryingMin || 0),
+              temp: Number(data.chamberTemp.toFixed(1)),
+              rh: Number(data.exhaustRH.toFixed(1))
+            });
+            if (state.history.length > 75) state.history.shift();
+          }
+          if (state.powerOn) {
+            document.getElementById("headerConnText").textContent = "Firebase RTDB • Live";
+          }
+          renderDashboard();
+        }, (err) => {
+          console.warn("Firebase listener notice:", err.message);
+        });
+      } catch (err) {
+        console.warn("Firebase init notice:", err.message);
+      }
     }
 
-    // Initialization
+    // Expose handlers for inline HTML event attributes
+    window.switchView = switchView;
+    window.handlePowerToggleRequest = handlePowerToggleRequest;
+    window.cancelPowerOff = cancelPowerOff;
+    window.confirmPowerOff = confirmPowerOff;
+    window.selectHerbPreset = selectHerbPreset;
+    window.jumpToStage = jumpToStage;
+    window.resetBatchSimulation = resetBatchSimulation;
+    window.toggleSimulationPlay = toggleSimulationPlay;
+    window.setSimSpeed = setSimSpeed;
+    window.toggleDoorInterlock = toggleDoorInterlock;
+    window.simulateChamberCleanRefit = simulateChamberCleanRefit;
+    window.runEngineeringCalcs = runEngineeringCalcs;
+
     window.addEventListener("resize", drawChart);
     window.onload = function () {
       seedInitialHistory();
